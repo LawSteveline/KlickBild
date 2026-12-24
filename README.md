@@ -3,6 +3,18 @@
 KlickBild kann als eigenstaendige Windows-Anwendung gebaut werden. Auf dem Laptop,
 auf dem die fertige EXE gestartet wird, muss Python nicht installiert sein.
 
+## Windows-Installation
+
+`dist\KlickBild-Setup.msi` installiert KlickBild unter Programme und legt
+eine Startmenüverknüpfung an. Bei der Windows-Anmeldung startet die App
+für das installierende Benutzerkonto im Infobereich. Im Tray-Menü lässt
+sich der Autostart ausschalten. Die Deinstallation erfolgt über
+Windows-Einstellungen → Apps → Installierte Apps.
+
+Zum Erstellen des MSI nach dem EXE-Build mit Python 3.11 oder 3.12 (x64)
+`.venv\Scripts\python.exe make_msi.py` ausführen. Für einen erneuten
+Build derselben Version vor der Neuinstallation die alte Version deinstallieren.
+
 ## EXE erstellen
 
 1. Python 3.11 oder neuer einmalig auf dem Build-PC installieren.
