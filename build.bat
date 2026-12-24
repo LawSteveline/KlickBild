@@ -1,0 +1,18 @@
+@echo off
+cd /d "%~dp0"
+
+if not exist .venv\Scripts\python.exe (
+    echo Erstelle Python-Umgebung fuer den Build...
+    py -3 -m venv .venv || (echo Python 3 wurde nicht gefunden. & pause & exit /b 1)
+)
+
+echo Installiere Build-Abhaengigkeiten...
+.venv\Scripts\python.exe -m pip install -r requirements-build.txt || (pause & exit /b 1)
+
+echo Erzeuge eigenstaendige KlickBild.exe...
+.venv\Scripts\python.exe -m PyInstaller --noconfirm --clean --onefile --windowed --name KlickBild --collect-all imageio_ffmpeg klickbild.py || (pause & exit /b 1)
+
+echo.
+echo Fertig: %~dp0dist\KlickBild.exe
+echo Diese Datei kann ohne Python auf einen Windows-Laptop kopiert werden.
+pause
