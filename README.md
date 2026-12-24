@@ -11,13 +11,17 @@ für das installierende Benutzerkonto im Infobereich. Im Tray-Menü lässt
 sich der Autostart ausschalten. Die Deinstallation erfolgt über
 Windows-Einstellungen → Apps → Installierte Apps.
 
-Zum Erstellen des MSI nach dem EXE-Build mit Python 3.11 oder 3.12 (x64)
-`.venv\Scripts\python.exe make_msi.py` ausführen. Für einen erneuten
-Build derselben Version vor der Neuinstallation die alte Version deinstallieren.
+Für ein Update zuerst offene Bearbeitungen speichern, Aufnahmen beenden und
+KlickBild im Infobereich schließen. Dann die neue `KlickBild-Setup.msi`
+ausführen. Sie ersetzt die bisherige MSI-Installation ab Version 1.0.0.
+Ein erneuter Aufruf derselben Datei repariert die Installation.
+Separate portable Kopien bleiben bestehen. Falls Windows bei einer alten
+Taskleistenverknüpfung noch das frühere Symbol zeigt, diese lösen und
+KlickBild aus dem Startmenü neu anheften.
 
-## EXE erstellen
+## EXE und MSI erstellen
 
-1. Python 3.11 oder neuer einmalig auf dem Build-PC installieren.
+1. Python 3.11 oder 3.12 (x64) auf dem Build-PC installieren (wegen msilib).
 2. `build.bat` doppelklicken und warten, bis der Build abgeschlossen ist.
    Beim ersten Build werden die benoetigten Pakete aus dem Internet geladen.
 3. Die fertige Anwendung liegt unter `dist\KlickBild.exe`.

@@ -51,10 +51,11 @@ def export_data(paths):
     return data
 
 
-def scissors_icon():
-    pm = QPixmap(64, 64)
+def scissors_pixmap(size):
+    pm = QPixmap(size, size)
     pm.fill(Qt.transparent)
     q = QPainter(pm)
+    q.scale(size / 64, size / 64)
     q.setRenderHint(QPainter.Antialiasing)
     q.setPen(Qt.NoPen)
     q.setBrush(QColor(230, 40, 40))
@@ -66,7 +67,17 @@ def scissors_icon():
     q.drawLine(23, 40, 48, 10)
     q.drawLine(41, 40, 16, 10)
     q.end()
-    return QIcon(pm)
+    return pm
+
+
+ICON_SIZES = (16, 20, 24, 32, 40, 48, 64, 128, 256)
+
+
+def scissors_icon():
+    icon = QIcon()
+    for size in ICON_SIZES:
+        icon.addPixmap(scissors_pixmap(size))
+    return icon
 
 
 def project_files(path):

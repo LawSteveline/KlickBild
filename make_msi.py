@@ -11,12 +11,48 @@ exe = dist / "KlickBild.exe"
 if not exe.is_file():
     raise SystemExit("Zuerst build.bat ausführen.")
 
+legacy = "{D61000DD-A31E-4E1A-9E2B-525E17124D92}"
+family = "{93E59C5A-EC96-4B01-9759-91786D8909F4}"
+version = "1.1.0"
 db = m.init_database(str(dist / "KlickBild-Setup.msi"), schema, "KlickBild",
-                     "{D61000DD-A31E-4E1A-9E2B-525E17124D92}", "1.0.0", "KlickBild")
+                     m.gen_uuid(), version, "KlickBild")
 # Use Windows Installer's basic UI without custom exit dialogs.
 sequence.InstallUISequence = []
+# Remove the previous version inside the transaction, before copying files.
+sequence.InstallExecuteSequence = [
+    (action, condition, {"RemoveExistingProducts": 1501, "LaunchConditions": 300}.get(action, order))
+    for action, condition, order in sequence.InstallExecuteSequence
+]
 m.add_tables(db, sequence)
-m.add_data(db, "Property", [("ALLUSERS", "1"), ("ARPNOMODIFY", "1")])
+m.add_data(db, "Property", [
+    ("ALLUSERS", "1"), ("ARPNOMODIFY", "1"), ("UpgradeCode", family),
+    ("SecureCustomProperties", "OLDPRODUCTS;NEWERPRODUCTS"),
+    ("ARPPRODUCTICON", "Schere.ico"),
+])
+m.add_data(db, "Icon", [("Schere.ico", m.Binary(str(dist.parent / "build" / "KlickBild.ico")))])
+m.add_data(db, "Upgrade", [
+    (family, None, version, None, 512, None, "OLDPRODUCTS"),
+    (family, version, None, None, 2, None, "NEWERPRODUCTS"),
+])
+m.add_data(db, "LaunchCondition", [
+    ("Installed OR NOT NEWERPRODUCTS", "Eine neuere Version von KlickBild ist bereits installiert.")
+])
+# The original MSI had no UpgradeCode. Detect its exact uninstall key.
+m.add_data(db, "RegLocator", [
+    ("LegacyKey", 2, "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\" + legacy,
+     "DisplayName", 18)
+])
+m.add_data(db, "AppSearch", [("LEGACYNAME", "LegacyKey")])
+m.add_data(db, "CustomAction", [
+    ("IncludeLegacy", 51, "OLDPRODUCTS", legacy),
+    ("RepairApp", 51, "REINSTALL", "ALL"),
+    ("ReplaceFiles", 51, "REINSTALLMODE", "amus"),
+])
+m.add_data(db, "InstallExecuteSequence", [
+    ("IncludeLegacy", 'LEGACYNAME = "KlickBild" AND NOT OLDPRODUCTS AND NOT Installed', 450),
+    ("RepairApp", "Installed AND NOT REMOVE AND NOT REINSTALL", 460),
+    ("ReplaceFiles", "REINSTALL AND NOT REMOVE", 470),
+])
 m.add_data(db, "Directory", [
     ("TARGETDIR", None, "SourceDir"),
     ("ProgramFiles64Folder", "TARGETDIR", "."),
